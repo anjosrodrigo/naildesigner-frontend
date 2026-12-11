@@ -33,6 +33,7 @@ export default function Agenda() {
     const [editingAppointment, setEditingAppointment] = useState(null)
     const emptyEditForm = { serviceTypeId: '', startTime: '', discount: 0, status: 0, cancellationReason: null, cancellationNotes: '', addOns: [] }
     const [editForm, setEditForm] = useState(emptyEditForm)
+    const [saving, setSaving] = useState(false)
 
     const emptyForm = { clientId: '', serviceTypeId: '', startTime: '', discount: '', addOns: [] }
     const [form, setForm] = useState(emptyForm)
@@ -100,6 +101,8 @@ export default function Agenda() {
 
     const handleBlockSubmit = async (e) => {
         e.preventDefault()
+        if(saving) return
+        setSaving(true)
         try {
             await api.post('/blockedtime', blockForm)
             loadData()
@@ -107,6 +110,8 @@ export default function Agenda() {
             setBlockForm(emptyBlockForm)
         } catch (err) {
             alert(err.response?.data?.message || 'Erro ao criar bloqueio.')
+        } finally {
+            setSaving(false)
         }
     }
 
@@ -128,6 +133,8 @@ export default function Agenda() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        if(saving) return 
+        setSaving(true)
         try {
             await api.post('/appointment', {
                 ...form,
@@ -140,6 +147,8 @@ export default function Agenda() {
             setForm(emptyForm)
         } catch (err) {
             alert(err.response?.data?.message || 'Erro ao criar agendamento.')
+        } finally {
+            setSaving(false)
         }
     }
 
@@ -180,6 +189,8 @@ export default function Agenda() {
 
     const handleEditSubmit = async (e) => {
         e.preventDefault()
+        if(saving) return
+        setSaving(true)
         try {
             await api.put(`/appointment/${editingAppointment.id}`, {
                 ...editForm,
@@ -190,6 +201,8 @@ export default function Agenda() {
             closeEditModal()
         } catch (err) {
             alert(err.response?.data?.message || 'Erro ao atualizar agendamento.')
+        } finally {
+            setSaving(false)
         }
     }
 
@@ -578,13 +591,16 @@ export default function Agenda() {
                                     Cancelar
                                 </button>
                                 <button type="submit"
+                                    disabled={saving}
                                     className="flex-1 py-2.5 rounded-xl font-semibold"
                                     style={{
                                         background: 'linear-gradient(135deg, #e07a93, #b85d77)',
                                         color: 'white', fontSize: '13px',
-                                        boxShadow: '0 4px 14px rgba(224,122,147,0.35)'
+                                        boxShadow: '0 4px 14px rgba(224,122,147,0.35)',
+                                        opacity: saving ? 0.6 : 1,
+                                        cursor: saving ? 'not-allowed' : 'pointer'
                                     }}>
-                                    Agendar
+                                    {saving ? 'Agendando...' : 'Agendar'}
                                 </button>
                             </div>
                         </form>
@@ -689,13 +705,16 @@ export default function Agenda() {
                                     Cancelar
                                 </button>
                                 <button type="submit"
+                                disabled={saving}
                                     className="flex-1 py-2.5 rounded-xl font-semibold"
                                     style={{
                                         background: 'linear-gradient(135deg, #e07a93, #b85d77)',
                                         color: 'white', fontSize: '13px',
-                                        boxShadow: '0 4px 14px rgba(224,122,147,0.35)'
+                                        boxShadow: '0 4px 14px rgba(224,122,147,0.35)',
+                                        opacity: saving ? 0.6 : 1,
+                                        cursor: saving ? 'not-allowed' : 'pointer',
                                     }}>
-                                    Salvar
+                                    {saving ? 'Salvando...' : 'Salvar'}
                                 </button>
                             </div>
                         </form>
@@ -753,12 +772,15 @@ export default function Agenda() {
                                     Cancelar
                                 </button>
                                 <button type="submit"
+                                disabeld={saving}
                                     className="flex-1 py-2.5 rounded-xl font-semibold"
                                     style={{
                                         background: '#544245',
-                                        color: '#e1e1ef', fontSize: '13px'
+                                        color: '#e1e1ef', fontSize: '13px',
+                                        opacity: saving ? 0.6 : 1,
+                                        cursor: saving ? 'not-allowed' : 'pointer'
                                     }}>
-                                    Bloquear
+                                    {saving ? 'Bloqueando...' : 'Bloquear'}
                                 </button>
                             </div>
                         </form>
