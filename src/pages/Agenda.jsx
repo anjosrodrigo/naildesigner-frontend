@@ -34,6 +34,7 @@ export default function Agenda() {
     const emptyEditForm = { serviceTypeId: '', startTime: '', discount: 0, status: 0, cancellationReason: null, cancellationNotes: '', addOns: [] }
     const [editForm, setEditForm] = useState(emptyEditForm)
     const [saving, setSaving] = useState(false)
+    const [formError, setFormError] = useState('')
 
     const emptyForm = { clientId: '', serviceTypeId: '', startTime: '', discount: '', addOns: [] }
     const [form, setForm] = useState(emptyForm)
@@ -103,13 +104,14 @@ export default function Agenda() {
         e.preventDefault()
         if(saving) return
         setSaving(true)
+        setFormError('')
         try {
             await api.post('/blockedtime', blockForm)
             loadData()
             setShowBlockModal(false)
             setBlockForm(emptyBlockForm)
         } catch (err) {
-            alert(err.response?.data?.message || 'Erro ao criar bloqueio.')
+            setFormError(err.response?.data?.message || 'Erro ao criar bloqueio.')
         } finally {
             setSaving(false)
         }
@@ -135,6 +137,7 @@ export default function Agenda() {
         e.preventDefault()
         if(saving) return 
         setSaving(true)
+        setFormError('')
         try {
             await api.post('/appointment', {
                 ...form,
@@ -146,7 +149,7 @@ export default function Agenda() {
             setShowModal(false)
             setForm(emptyForm)
         } catch (err) {
-            alert(err.response?.data?.message || 'Erro ao criar agendamento.')
+            setFormError(err.response?.data?.message || 'Erro ao criar agendamento.')
         } finally {
             setSaving(false)
         }
@@ -170,6 +173,7 @@ export default function Agenda() {
 	}
 
     const openEditModal = (appointment) => {
+        setFormError('')
         setEditingAppointment(appointment)
         setEditForm({
             serviceTypeId: services.find(s => s.name === appointment.serviceTypeName)?.id || '',
@@ -191,6 +195,7 @@ export default function Agenda() {
         e.preventDefault()
         if(saving) return
         setSaving(true)
+        setFormError('')
         try {
             await api.put(`/appointment/${editingAppointment.id}`, {
                 ...editForm,
@@ -200,7 +205,7 @@ export default function Agenda() {
             loadData()
             closeEditModal()
         } catch (err) {
-            alert(err.response?.data?.message || 'Erro ao atualizar agendamento.')
+            setFormError(err.response?.data?.message || 'Erro ao atualizar agendamento.')
         } finally {
             setSaving(false)
         }
@@ -249,7 +254,7 @@ export default function Agenda() {
                                     boxShadow: '0 12px 32px rgba(0,0,0,0.5)'
                                 }}>
                                 <button
-                                    onClick={() => { setShowModal(true); setShowDropdown(false) }}
+                                    onClick={() => { setFormError(''); setShowModal(true); setShowDropdown(false) }}
                                     className="w-full flex items-center gap-3 px-4 py-3 transition-all text-left"
                                     style={{ color: '#e1e1ef' }}
                                     onMouseEnter={e => e.currentTarget.style.background = 'rgba(224,122,147,0.1)'}
@@ -258,7 +263,7 @@ export default function Agenda() {
                                     <span style={{ fontSize: '13px' }}>Agendar</span>
                                 </button>
                                 <button
-                                    onClick={() => { setShowBlockModal(true); setShowDropdown(false) }}
+                                    onClick={() => { setFormError(''); setShowBlockModal(true); setShowDropdown(false) }}
                                     className="w-full flex items-center gap-3 px-4 py-3 transition-all text-left"
                                     style={{ color: '#e1e1ef' }}
                                     onMouseEnter={e => e.currentTarget.style.background = 'rgba(224,122,147,0.1)'}
@@ -583,6 +588,10 @@ export default function Agenda() {
                                     min="0" step="0.01" />
                             </div>
 
+                            {formError && (
+                                <p style={{ fontSize: '12px', color: '#ffb4ab' }}>{formError}</p>
+                            )}
+
                             <div className="flex gap-3 pt-2">
                                 <button type="button"
                                     onClick={() => { setShowModal(false); setForm(emptyForm) }}
@@ -698,6 +707,10 @@ export default function Agenda() {
                                 </>
                             )}
 
+                            {formError && (
+                                <p style={{ fontSize: '12px', color: '#ffb4ab' }}>{formError}</p>
+                            )}
+
                             <div className="flex gap-3 pt-2">
                                 <button type="button" onClick={closeEditModal}
                                     className="flex-1 py-2.5 rounded-xl font-medium"
@@ -763,6 +776,10 @@ export default function Agenda() {
                                     className="w-full px-4 py-2.5 rounded-xl outline-none transition-all"
                                     style={{ background: '#0c0e16', color: '#e1e1ef', fontSize: '14px', border: '1px solid rgba(45,50,67,0.8)' }} />
                             </div>
+
+                            {formError && (
+                                <p style={{ fontSize: '12px', color: '#ffb4ab' }}>{formError}</p>
+                            )}
 
                             <div className="flex gap-3 pt-2">
                                 <button type="button"
