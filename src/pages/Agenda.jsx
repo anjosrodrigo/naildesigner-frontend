@@ -34,7 +34,7 @@ export default function Agenda() {
     const emptyEditForm = { serviceTypeId: '', startTime: '', discount: 0, status: 0, cancellationReason: null, cancellationNotes: '', addOns: [] }
     const [editForm, setEditForm] = useState(emptyEditForm)
 
-    const emptyForm = { clientId: '', serviceTypeId: '', startTime: '', discount: 0, addOns: [] }
+    const emptyForm = { clientId: '', serviceTypeId: '', startTime: '', discount: '', addOns: [] }
     const [form, setForm] = useState(emptyForm)
 
     useEffect(() => { loadData() }, [currentDate])
@@ -133,6 +133,7 @@ export default function Agenda() {
                 ...form,
                 clientId: parseInt(form.clientId),
                 serviceTypeId: parseInt(form.serviceTypeId),
+                discount: form.discount === '' ? 0 : parseFloat(form.discount),
             })
             loadData()
             setShowModal(false)
@@ -563,7 +564,7 @@ export default function Agenda() {
                             <div>
                                 <label className="block mb-1.5" style={{ fontSize: '12px', fontWeight: '600', color: '#d9c0c4' }}>Desconto (R$)</label>
                                 <input type="number" value={form.discount}
-                                    onChange={e => setForm({...form, discount: parseFloat(e.target.value)})}
+                                    onChange={e => setForm({...form, discount: e.target.value})}
                                     className="w-full px-4 py-2.5 rounded-xl outline-none transition-all"
                                     style={{ background: '#0c0e16', color: '#e1e1ef', fontSize: '14px', border: '1px solid rgba(45,50,67,0.8)' }}
                                     min="0" step="0.01" />
