@@ -66,13 +66,6 @@ export default function Agenda() {
     const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate()
     const getFirstDayOfMonth = (year, month) => new Date(year, month, 1).getDay()
 
-    const getAppointmentsForDay = (day) => {
-        const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-        return appointments
-            .filter(a => a.startTime.startsWith(dateStr) && a.status !== 2)
-            .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
-    }
-
     const buildDayItems = (dateStr, includeCancelled = false) => {
         const apps = appointments
             .filter(a => a.startTime.startsWith(dateStr) && (includeCancelled || a.status !== 2))
@@ -113,6 +106,11 @@ export default function Agenda() {
         .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
 
     const selectedDayItems = buildDayItems(selectedDateStr, true)
+
+    const getItemsForDay = (day) => {
+        const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+        return buildDayItems(dateStr)
+    }
 
     const handleBlockSubmit = async (e) => {
         e.preventDefault()
@@ -179,11 +177,6 @@ export default function Agenda() {
     const getDayWorkload = (day) => {
         const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
         return workload.find(w => w.date === dateStr)
-    }
-
-    const getBlockedTimesForDay = (day) => {
-        const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-        return blockedTimes.filter(b => b.startTime.startsWith(dateStr))
     }
 
     const openEditModal = (appointment) => {
@@ -338,8 +331,8 @@ export default function Agenda() {
                                             style={{ background: 'rgba(12,14,22,0.4)', opacity: 0.3 }} />
                                     )
 
-                                    const dayApps = getAppointmentsForDay(day)
-                                    const dayBlocked = getBlockedTimesForDay(day)
+                                    const dayItems = getItemsForDay(day)
+
                                     const dayWorkload = getDayWorkload(day)
                                     const isFull = dayWorkload?.isFull || false
                                     const today = isToday(day)
@@ -381,13 +374,31 @@ export default function Agenda() {
                                                 )}
                                             </div>
 
-                                            {(dayApps.length > 0 || dayBlocked.length > 0) && (
+                                            {dayItems.length > 0 && (
                                                 <div className="flex flex-col gap-0.5 my-1">
-                                                    {dayApps.map((a, i) => {
+                                                    {dayItems.map(item => {
+                                                        if (item.type === 'block') {
+                                                            const b = item.data
+                                                            return (
+                                                                <div key={`block-${b.id}`}
+                                                                    className="rounded px-1 truncate"
+                                                                    style={{
+                                                                        background: '#544245',
+                                                                        fontSize: '8px',
+                                                                        fontWeight: '600',
+                                                                        color: '#e1e1ef',
+                                                                        lineHeight: '14px'
+                                                                    }}>
+                                                                    Bloqueado
+                                                                </div>
+                                                            )
+                                                        }
+
+                                                        const a = item.data
                                                         const client = clients.find(c => c.name === a.clientName)
                                                         const firstName = a.clientName.split(' ')[0]
                                                         return (
-                                                            <div key={`app-${i}`}
+                                                            <div key={`app-${a.id}`}
                                                                 className="rounded px-1 truncate h-1.5 md:h-auto"
                                                                 style={{
                                                                     background: client?.color || '#e07a93',
@@ -400,19 +411,6 @@ export default function Agenda() {
                                                             </div>
                                                         )
                                                     })}
-                                                    {dayBlocked.map((b, i) => (
-                                                        <div key={`block-${i}`}
-                                                            className="rounded px-1 truncate"
-                                                            style={{
-                                                                background: '#544245',
-                                                                fontSize: '8px',
-                                                                fontWeight: '600',
-                                                                color: '#e1e1ef',
-                                                                lineHeight: '14px'
-                                                            }}>
-                                                            Bloqueado
-                                                        </div>
-                                                    ))}
                                                 </div>
                                             )}
                                         </div>
@@ -808,7 +806,7 @@ export default function Agenda() {
                                     Cancelar
                                 </button>
                                 <button type="submit"
-                                    disabeld={saving}
+                                    disabled={saving}
                                     className="flex-1 py-2.5 rounded-xl font-semibold"
                                     style={{
                                         background: '#544245',
